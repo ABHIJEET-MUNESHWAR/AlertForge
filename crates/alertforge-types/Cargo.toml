@@ -1,0 +1,19 @@
+[package]
+name = "alertforge-types"
+description = "Pure domain types for AlertForge: agent identity, labels/selectors, config bundles, and heartbeats."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

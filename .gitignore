@@ -1,0 +1,18 @@
+# Rust / Cargo
+target/
+**/target/
+Cargo.lock.bak
+
+# Node (frontend)
+node_modules/
+frontend/dist/
+.yarn/
+
+# Env / secrets
+.env
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

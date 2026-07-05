@@ -1,0 +1,84 @@
+# AlertForge — observability-agent fleet-management control plane.
+#
+# A hexagonal, event-driven Rust service that registers monitoring agents,
+# ingests their heartbeats, publishes versioned configuration bundles targeted
+# by label selectors, and continuously computes configuration *drift* between an
+# agent's applied version and its desired version. Exposes a resilient,
+# observable GraphQL API. Dependencies point inward (ports-and-adapters).
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT"
+authors = ["Abhijeet Ashok Muneshwar <openingknots@gmail.com>"]
+repository = "https://github.com/ABHIJEET-MUNESHWAR/AlertForge"
+
+[workspace.dependencies]
+# async runtime
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+tokio-stream = { version = "0.1", features = ["sync"] }
+futures = "0.3"
+async-trait = "0.1"
+
+# serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# errors
+thiserror = "1"
+anyhow = "1"
+
+# graphql + web
+async-graphql = { version = "7", features = ["chrono"] }
+async-graphql-axum = "7"
+axum = { version = "0.8", features = ["macros"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["timeout", "trace", "cors"] }
+
+# parallelism / shared state
+rayon = "1"
+dashmap = "6"
+parking_lot = "0.12"
+
+# config / cli
+clap = { version = "4", features = ["derive", "env"] }
+dotenvy = "0.15"
+
+# observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+metrics = "0.23"
+metrics-exporter-prometheus = "0.15"
+
+# hashing (config content hash)
+sha2 = "0.10"
+hex = "0.4"
+
+# time / ids
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# testing / bench
+mockall = "0.13"
+proptest = "1"
+criterion = "0.5"
+
+# internal crates
+alertforge-types = { path = "crates/alertforge-types" }
+alertforge-resilience = { path = "crates/alertforge-resilience" }
+alertforge-core = { path = "crates/alertforge-core" }
+alertforge-infra = { path = "crates/alertforge-infra" }
+alertforge-api = { path = "crates/alertforge-api" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[profile.bench]
+debug = true
+strip = false

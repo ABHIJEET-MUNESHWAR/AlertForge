@@ -1,0 +1,122 @@
+{
+  "info": {
+    "name": "AlertForge",
+    "description": "GraphQL API for the AlertForge alert-rule evaluation and incident-management control plane. Set the `baseUrl` collection variable (default http://localhost:8080).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "incidentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"{ health }\"}"
+        }
+      }
+    },
+    {
+      "name": "Define Rule (cpu > 80, prod)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json().data;",
+              "pm.test('rule defined', () => pm.expect(data.defineRule.id).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation { defineRule(name: \\\"High CPU\\\", metric: \\\"cpu.usage\\\", comparator: GREATER_THAN, threshold: 80.0, severity: CRITICAL, selector: [{key: \\\"env\\\", value: \\\"prod\\\"}]) { id name metric threshold severity } }\"}"
+        }
+      }
+    },
+    {
+      "name": "Ingest Sample (breach -> fires)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const fired = pm.response.json().data.ingestSample;",
+              "if (fired && fired.length) { pm.collectionVariables.set('incidentId', fired[0]); }",
+              "pm.test('incident fired', () => pm.expect(fired.length).to.be.above(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation { ingestSample(metric: \\\"cpu.usage\\\", value: 95.0, labels: [{key: \\\"env\\\", value: \\\"prod\\\"}, {key: \\\"host\\\", value: \\\"web-1\\\"}]) }\"}"
+        }
+      }
+    },
+    {
+      "name": "List Rules",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"{ rules { id name metric comparator threshold severity forSecs } }\"}"
+        }
+      }
+    },
+    {
+      "name": "Active Incidents",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"{ activeIncidents { id metric severity state value firedAt } }\"}"
+        }
+      }
+    },
+    {
+      "name": "Ack Incident",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation($id: String!) { ackIncident(id: $id) { id state } }\",\"variables\":{\"id\":\"{{incidentId}}\"}}"
+        }
+      }
+    },
+    {
+      "name": "Resolve Incident",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation($id: String!) { resolveIncident(id: $id) { id state updatedAt } }\",\"variables\":{\"id\":\"{{incidentId}}\"}}"
+        }
+      }
+    }
+  ]
+}
